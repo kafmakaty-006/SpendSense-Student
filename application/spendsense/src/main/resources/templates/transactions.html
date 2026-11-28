@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Transactions')}"></head>
+<body>
+<div class="app-container">
+
+    <aside th:replace="~{layout :: sidebar('transactions')}"></aside>
+
+    <div class="main-wrapper">
+        <header class="top-bar">
+            <div class="page-title">
+                <h1>Income & Expense Records</h1>
+                <p>Record transactions and monitor your student cash flow</p>
+            </div>
+            <div class="top-actions">
+                <span class="badge badge-info" th:text="'Currency: ' + ${student.currencyCode}">Currency: GHS</span>
+            </div>
+        </header>
+
+        <main class="content-body">
+
+            <!-- Alerts -->
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+            <div th:if="${infoMessage}" class="alert alert-info" th:text="${infoMessage}"></div>
+
+            <!-- Transaction Recording Form Card -->
+            <div class="card transaction-editor" style="margin-bottom: 24px;">
+                <div class="card-header">
+                    <h3 th:text="${editTransactionId != null} ? 'Edit Transaction' : 'Record New Transaction'">Record New Transaction</h3>
+                </div>
+                <form th:action="${editTransactionId != null} ? @{/transactions/{id}(id=${editTransactionId})} : @{/transactions}" th:object="${transactionRequest}" method="post">
+                    <div class="transactions-form">
+                        <div class="form-group">
+                            <label class="form-label" for="categoryId">Category</label>
+                            <select id="categoryId" th:field="*{categoryId}" class="form-control" required>
+                                <option value="" disabled selected>-- Select Category --</option>
+                                <optgroup label="Income Categories">
+                                    <option th:each="cat : ${categories}" th:if="${cat.categoryType.name() == 'INCOME'}"
+                                            th:value="${cat.id}" th:text="'📥 ' + ${cat.name}">Allowance</option>
+                                </optgroup>
+                                <optgroup label="Expense Categories">
+                                    <option th:each="cat : ${categories}" th:if="${cat.categoryType.name() == 'EXPENSE'}"
+                                            th:value="${cat.id}" th:text="'📤 ' + ${cat.name}">Food</option>
+                                </optgroup>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="amount">Amount (<span th:text="${student.currencySymbol}">GH₵</span>)</label>
+                            <input type="number" id="amount" th:field="*{amount}" step="0.01" min="0.01" class="form-control" placeholder="0.00" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="transactionDate">Transaction Date</label>
+                            <input type="date" id="transactionDate" th:field="*{transactionDate}" class="form-control" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="description">Description / Notes</label>
+                            <input type="text" id="description" th:field="*{description}" class="form-control" placeholder="e.g. Textbook, cafeteria meal">
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <span th:text="${editTransactionId != null} ? 'Save Changes' : 'Save Transaction'">Save Transaction</span>
+                        </button>
+                        <a th:if="${editTransactionId != null}" th:href="@{/transactions}" class="btn btn-outline">Cancel</a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Filter Card -->
+            <div class="card transactions-filter-card" style="margin-bottom: 24px; padding: 16px 24px;">
+                <form th:action="@{/transactions}" method="get" class="transactions-filter">
+                    <div style="flex: 1; min-width: 180px;">
+                        <label class="form-label" style="font-size: 12px;">Search description or category</label>
+                        <input type="search" name="search" th:value="${search}" class="form-control" placeholder="e.g. transport">
+                    </div>
+                    <div style="flex: 1; min-width: 180px;">
+                        <label class="form-label" style="font-size: 12px;">Filter by Category</label>
+                        <select name="categoryId" class="form-control" style="padding: 7px 10px;">
+                            <option value="">All Categories</option>
+                            <option th:each="cat : ${categories}"
+                                    th:value="${cat.id}"
+                                    th:text="${cat.name} + ' (' + ${cat.categoryType} + ')'"
+                                    th:selected="${selectedCategoryId == cat.id}">
+                                Food
+                            </option>
+                        </select>
+                    </div>
+
+                    <div style="flex: 1; min-width: 150px;">
+                        <label class="form-label" style="font-size: 12px;">Start Date</label>
+                        <input type="date" name="startDate" th:value="${startDate}" class="form-control" style="padding: 7px 10px;">
+                    </div>
+
+                    <div style="flex: 1; min-width: 150px;">
+                        <label class="form-label" style="font-size: 12px;">End Date</label>
+                        <input type="date" name="endDate" th:value="${endDate}" class="form-control" style="padding: 7px 10px;">
+                    </div>
+
+                    <div style="display: flex; gap: 8px;">
+                        <button type="submit" class="btn btn-outline" style="padding: 7px 16px;">🔍 Filter</button>
+                        <a th:href="@{/transactions}" class="btn btn-outline" style="padding: 7px 16px; color: var(--text-muted);">Reset</a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Transactions List Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>All Transactions (<span th:text="${transactions.size()}">0</span>)</h3>
+                </div>
+
+                <div th:if="${transactions.empty}" class="empty-state">
+                    No matching transactions found.
+                </div>
+
+                <div class="table-responsive" th:if="${!transactions.empty}">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th style="text-align: right;">Amount</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="tx : ${transactions}">
+                                <td th:text="${tx.transactionDate}" style="font-weight: 500;">2026-11-20</td>
+                                <td>
+                                    <span class="badge transaction-kind" th:classappend="${tx.categoryType.name() == 'INCOME'} ? 'badge-income' : 'badge-expense'"
+                                          th:text="${tx.categoryType}">EXPENSE</span>
+                                </td>
+                                <td><span class="category-name" th:text="${tx.categoryName}">Food</span></td>
+                                <td th:text="${tx.description != null && !tx.description.isBlank() ? tx.description : '—'}">Cafeteria</td>
+                                <td style="text-align: right; font-weight: 700;"
+                                    th:style="${tx.categoryType.name() == 'INCOME'} ? 'color: var(--income); text-align: right;' : 'color: var(--expense); text-align: right;'"
+                                    th:text="(${tx.categoryType.name() == 'INCOME'} ? '+ ' : '- ') + ${student.currencySymbol} + ' ' + ${tx.amount}">
+                                    - GH₵ 25.00
+                                </td>
+                                <td>
+                                    <div class="transaction-actions">
+                                        <a class="btn btn-outline btn-sm" th:href="@{/transactions/{id}/edit(id=${tx.id})}">Edit</a>
+                                        <form th:action="@{/transactions/{id}/delete(id=${tx.id})}" method="post" onsubmit="return confirm('Delete this transaction? This will update your totals.');">
+                                            <button type="submit" class="btn btn-outline btn-sm" aria-label="Delete transaction">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
+

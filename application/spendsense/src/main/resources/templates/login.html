@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login — SpendSense Student</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body class="auth-wrapper">
+
+<button type="button" class="btn btn-outline btn-sm theme-toggle auth-theme-toggle" data-theme-toggle aria-label="Switch colour theme" aria-pressed="false">Dark theme</button>
+
+<div class="auth-card">
+    <div class="auth-header">
+        <div class="logo-icon" style="margin: 0 auto; width: 48px; height: 48px; font-size: 22px;">SS</div>
+        <h2>SpendSense Student</h2>
+        <p>Sign in to your financial dashboard</p>
+    </div>
+
+    <!-- Alerts -->
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}">Error</div>
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}">Success</div>
+
+    <form th:action="@{/login}" method="post">
+        <div class="form-group">
+            <label class="form-label" for="email">Student Email</label>
+            <input type="email" id="email" name="email" class="form-control" placeholder="student@university.edu" required autofocus>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 11px; margin-top: 8px;">
+            Sign In to Dashboard
+        </button>
+    </form>
+
+    <div style="margin-top: 24px; text-align: center; font-size: 13px; color: var(--text-muted);">
+        Don't have an account yet?
+        <a th:href="@{/register}" style="color: var(--primary); font-weight: 600; text-decoration: none;">Register here</a>
+    </div>
+
+    <!-- Demo Account Helper for Presentation -->
+    <div class="auth-note" style="margin-top: 24px; font-size: 12px; color: var(--text-muted);">
+        <strong style="color: var(--text-main);">👨‍🏫 Lecturer / Demo Mode Note:</strong><br>
+        Set <code>DEMO_USER_PASSWORD</code> before starting with <code>--spring.profiles.active=demo</code>.
+        The demo account email is <code>student.demo@spendsense.edu</code>.
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
+

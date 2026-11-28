@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Dashboard')}"></head>
+<body>
+<div class="app-container">
+
+    <!-- Sidebar navigation -->
+    <aside th:replace="~{layout :: sidebar('dashboard')}"></aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+        <header class="top-bar">
+            <div class="page-title">
+                <h1>Financial Dashboard</h1>
+                <p>Income and expense totals for <span th:text="${periodLabel}">this month</span></p>
+            </div>
+            <div class="top-actions">
+                <form th:action="@{/dashboard}" method="get" class="dashboard-period-form">
+                    <label for="dashboardPeriod" class="sr-only">Dashboard period</label>
+                    <select id="dashboardPeriod" name="period" class="form-control" onchange="this.form.submit()">
+                        <option value="WEEK" th:selected="${selectedPeriod == 'WEEK'}">This week</option>
+                        <option value="MONTH" th:selected="${selectedPeriod == 'MONTH'}">This month</option>
+                        <option value="YEAR" th:selected="${selectedPeriod == 'YEAR'}">This year</option>
+                    </select>
+                </form>
+                <a th:href="@{/transactions}" class="btn btn-primary btn-sm">➕ Add Transaction</a>
+                <a th:href="@{/budgets}" class="btn btn-outline btn-sm">🎯 View Budgets</a>
+            </div>
+        </header>
+
+        <main class="content-body">
+
+            <!-- Flash Alerts -->
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+            <!-- KPI Summary Cards -->
+            <div class="grid-4 dashboard-metrics">
+                <div class="stat-card">
+                    <div class="stat-icon income">📥</div>
+                    <div class="stat-details">
+                        <span class="stat-label">Total Income</span>
+                        <span class="stat-value" style="color: var(--income);" th:text="${student.currencySymbol} + ' ' + ${summary.totalIncome}">GH₵ 0.00</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon expense">📤</div>
+                    <div class="stat-details">
+                        <span class="stat-label">Total Expenses</span>
+                        <span class="stat-value" style="color: var(--expense);" th:text="${student.currencySymbol} + ' ' + ${summary.totalExpense}">GH₵ 0.00</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon balance">⚖️</div>
+                    <div class="stat-details">
+                        <span class="stat-label">Net Balance</span>
+                        <span class="stat-value" th:style="${summary.netBalance.signum() >= 0} ? 'color: var(--income)' : 'color: var(--expense)'"
+                              th:text="${student.currencySymbol} + ' ' + ${summary.netBalance}">GH₵ 0.00</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon budget">🎯</div>
+                    <div class="stat-details">
+                        <span class="stat-label">Active Budget Remaining</span>
+                        <span class="stat-value" th:if="${budgetStatus != null}" th:text="${student.currencySymbol} + ' ' + ${budgetStatus.remainingBalance}">GH₵ 0.00</span>
+                        <span class="stat-value" th:if="${budgetStatus == null}" style="font-size: 16px; color: var(--text-muted);">No Active Budget</span>
+                        <span class="stat-note" th:if="${budgetStatus != null}" th:text="${budgetStatus.percentageUsed} + '% used'">0% used</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="grid-2 dashboard-analytics">
+                <!-- Monthly Spending Trend (Last 6 Months) -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>📈 Spending Trend</h3>
+                        <span class="chart-period"><span class="legend-dot"></span> <span th:text="${periodLabel}">This month</span></span>
+                    </div>
+                    <div class="chart-container" role="img" aria-label="Monthly spending trend for the past six months" style="align-items: flex-end; height: 190px; padding: 10px 0;">
+                        <div class="bar-col" th:each="month, iter : ${trendMonths}">
+                            <div class="bar-val" th:text="${trendExpenses[iter.index]}">0</div>
+                            <div class="bar-fill" th:style="'height: ' + ${(trendExpenses[iter.index].doubleValue() > 0 ? (trendExpenses[iter.index].doubleValue() / (summary.totalExpense.doubleValue() > 0 ? summary.totalExpense.doubleValue() : 1) * 110) : 6)} + 'px;'"></div>
+                            <div class="bar-label" th:text="${month}">Jan</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Category Expenses Breakdown -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>🍕 Spending by Category</h3>
+                        <span class="chart-period" th:text="${categoryExpenses.size()} + ' categories'">0 categories</span>
+                    </div>
+                    <div th:if="${categoryExpenses.empty}" style="padding: 40px; text-align: center; color: var(--text-muted);">
+                        No expenses recorded this month yet.
+                    </div>
+                    <div th:if="${!categoryExpenses.empty}" style="display: flex; flex-direction: column; gap: 12px;">
+                        <div th:each="entry : ${categoryExpenses}">
+                            <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px;">
+                                <span th:text="${entry.key}">Food</span>
+                                <span th:text="${student.currencySymbol} + ' ' + ${entry.value}">GH₵ 0.00</span>
+                            </div>
+                            <div class="progress-bar-container" style="margin: 0;">
+                                <div class="progress-bar progress-amber"
+                                     th:style="'width: ' + ${(summary.totalExpense.doubleValue() > 0 ? (entry.value.doubleValue() / summary.totalExpense.doubleValue() * 100) : 0)} + '%;'"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Budget Status Card (if available) -->
+            <div class="card budget-summary-card" style="margin-bottom: 24px;" th:if="${budgetStatus != null}">
+                <div class="card-header">
+                    <div>
+                        <h3 th:text="'🎯 Active Budget: ' + ${budgetStatus.name}">Active Budget</h3>
+                        <span style="font-size: 12px; color: var(--text-muted);"
+                              th:text="'Valid: ' + ${budgetStatus.startDate} + ' to ' + ${budgetStatus.endDate}">2026-11-01 to 2026-11-30</span>
+                    </div>
+                    <div style="text-align: right;">
+                        <span style="font-size: 13px; color: var(--text-muted);">Spent: </span>
+                        <strong th:text="${student.currencySymbol} + ' ' + ${budgetStatus.totalSpent}">0.00</strong>
+                        <span style="font-size: 13px; color: var(--text-muted);"> of </span>
+                        <strong th:text="${student.currencySymbol} + ' ' + ${budgetStatus.totalLimit}">0.00</strong>
+                    </div>
+                </div>
+
+                <div class="progress-bar-container" style="height: 12px;">
+                    <div class="progress-bar"
+                         th:classappend="${budgetStatus.percentageUsed.doubleValue() > 100 ? 'progress-red' : (budgetStatus.percentageUsed.doubleValue() >= 80 ? 'progress-amber' : 'progress-green')}"
+                         th:style="'width: ' + ${budgetStatus.percentageUsed.doubleValue() > 100 ? 100 : budgetStatus.percentageUsed.doubleValue()} + '%;'"></div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-top: 6px;">
+                    <span th:text="${budgetStatus.percentageUsed} + '% utilized'">50%</span>
+                    <span th:text="'Remaining Balance: ' + ${student.currencySymbol} + ' ' + ${budgetStatus.remainingBalance}">GH₵ 500.00</span>
+                </div>
+            </div>
+
+            <!-- Recent Transactions Table & Active Recommendations -->
+            <div class="grid-2">
+                <!-- Recent Transactions -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>🕒 Recent Transactions</h3>
+                        <a th:href="@{/transactions}" class="btn btn-outline btn-sm">View All</a>
+                    </div>
+                    <div th:if="${recentTransactions.empty}" style="padding: 30px; text-align: center; color: var(--text-muted);">
+                        No transactions recorded yet. <a th:href="@{/transactions}" style="color: var(--primary);">Record your first transaction</a>!
+                    </div>
+                    <div class="table-responsive" th:if="${!recentTransactions.empty}">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Category</th>
+                                    <th>Description</th>
+                                    <th style="text-align: right;">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="tx : ${recentTransactions}">
+                                    <td th:text="${tx.transactionDate}" style="font-size: 13px; color: var(--text-muted);">2026-11-20</td>
+                                    <td>
+                                        <span class="badge" th:classappend="${tx.categoryType.name() == 'INCOME'} ? 'badge-income' : 'badge-expense'"
+                                              th:text="${tx.categoryName}">Food</span>
+                                    </td>
+                                    <td th:text="${tx.description != null && !tx.description.isBlank() ? tx.description : '—'}">Lunch</td>
+                                    <td style="text-align: right; font-weight: 700;"
+                                        th:style="${tx.categoryType.name() == 'INCOME'} ? 'color: var(--income); text-align: right;' : 'color: var(--expense); text-align: right;'"
+                                        th:text="(${tx.categoryType.name() == 'INCOME'} ? '+ ' : '- ') + ${student.currencySymbol} + ' ' + ${tx.amount}">
+                                        - GH₵ 25.00
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Recommendations Preview -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>💡 Smart Recommendations</h3>
+                        <a th:href="@{/recommendations}" class="btn btn-outline btn-sm" th:text="'View All (' + ${totalRecommendationsCount} + ')'">View All</a>
+                    </div>
+                    <div th:if="${recommendations.empty}" style="padding: 30px; text-align: center; color: var(--text-muted);">
+                        🎉 Great job! You currently have no urgent financial alerts.
+                    </div>
+                    <div th:each="rec : ${recommendations}">
+                        <div class="rec-card" th:classappend="${rec.recommendationType.name()}">
+                            <div>
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                                    <span class="badge" th:classappend="'badge-' + ${rec.recommendationType.name().toLowerCase()}"
+                                          th:text="${rec.recommendationType}">WARNING</span>
+                                    <strong style="font-size: 14px;" th:text="${rec.title}">Title</strong>
+                                </div>
+                                <p style="font-size: 13px; color: var(--text-main);" th:text="${rec.message}">Message</p>
+                                <small style="font-size: 11px; color: var(--text-muted);" th:text="'Reason: ' + ${rec.reason}">Reason</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
+

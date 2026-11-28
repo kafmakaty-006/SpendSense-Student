@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Categories')}"></head>
+<body>
+<div class="app-container">
+
+    <aside th:replace="~{layout :: sidebar('categories')}"></aside>
+
+    <div class="main-wrapper">
+        <header class="top-bar">
+            <div class="page-title">
+                <h1>Spending & Income Categories</h1>
+                <p>Organize your transactions and establish custom budget boundaries</p>
+            </div>
+        </header>
+
+        <main class="content-body">
+
+            <!-- Alerts -->
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+            <!-- Add Category Card -->
+            <div class="card" style="margin-bottom: 24px;">
+                <div class="card-header">
+                    <h3>➕ Create New Category</h3>
+                </div>
+                <form th:action="@{/categories}" th:object="${categoryRequest}" method="post">
+                    <div class="category-create-form">
+                        <div class="form-group" style="margin: 0;">
+                            <label class="form-label" for="name">Category Name</label>
+                            <input type="text" id="name" th:field="*{name}" class="form-control" placeholder="e.g. Lab Equipment, Gym, Freelance" required>
+                        </div>
+
+                        <div class="form-group" style="margin: 0;">
+                            <label class="form-label" for="categoryType">Category Type</label>
+                            <select id="categoryType" th:field="*{categoryType}" class="form-control" required>
+                                <option value="EXPENSE">Expense Category</option>
+                                <option value="INCOME">Income Category</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <button type="submit" class="btn btn-primary" style="padding: 10px 20px;">
+                                Add Category
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Categories Columns -->
+            <div class="grid-2">
+                <!-- Expense Categories -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>📤 Expense Categories (<span th:text="${expenseCategories.size()}">0</span>)</h3>
+                        <span class="badge badge-expense">Outflows</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Category Name</th>
+                                    <th>Created At</th><th>Manage</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="cat : ${expenseCategories}">
+                                    <td><form th:action="@{/categories/{id}(id=${cat.id})}" method="post" class="category-list-form">
+                                        <input class="form-control" type="text" name="name" th:value="${cat.name}" maxlength="60" required aria-label="Category name">
+                                        <input type="hidden" name="categoryType" value="EXPENSE">
+                                        <button class="btn btn-outline btn-sm" type="submit">Save</button>
+                                    </form></td>
+                                    <td th:text="${#temporals.format(cat.createdAt, 'yyyy-MM-dd')}" style="color: var(--text-muted); font-size: 13px;">2026-11-20</td>
+                                    <td><form th:action="@{/categories/{id}/delete(id=${cat.id})}" method="post" onsubmit="return confirm('Delete this category? Categories in use are protected.');"><button class="btn btn-outline btn-sm" type="submit">Delete</button></form></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Income Categories -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>📥 Income Categories (<span th:text="${incomeCategories.size()}">0</span>)</h3>
+                        <span class="badge badge-income">Inflows</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Category Name</th>
+                                    <th>Created At</th><th>Manage</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="cat : ${incomeCategories}">
+                                    <td><form th:action="@{/categories/{id}(id=${cat.id})}" method="post" class="category-list-form">
+                                        <input class="form-control" type="text" name="name" th:value="${cat.name}" maxlength="60" required aria-label="Category name">
+                                        <input type="hidden" name="categoryType" value="INCOME">
+                                        <button class="btn btn-outline btn-sm" type="submit">Save</button>
+                                    </form></td>
+                                    <td th:text="${#temporals.format(cat.createdAt, 'yyyy-MM-dd')}" style="color: var(--text-muted); font-size: 13px;">2026-11-20</td>
+                                    <td><form th:action="@{/categories/{id}/delete(id=${cat.id})}" method="post" onsubmit="return confirm('Delete this category? Categories in use are protected.');"><button class="btn btn-outline btn-sm" type="submit">Delete</button></form></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
+

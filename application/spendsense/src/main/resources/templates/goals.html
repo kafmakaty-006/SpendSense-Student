@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Savings Goals')}"></head>
+<body>
+<div class="app-container">
+    <aside th:replace="~{layout :: sidebar('goals')}"></aside>
+    <div class="main-wrapper">
+        <header class="top-bar">
+            <div class="page-title"><h1>Savings goals</h1><p>Track progress toward the things you are saving for.</p></div>
+        </header>
+        <main class="content-body">
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+            <section class="card goal-create-card">
+                <div class="card-header"><h3>Create a goal</h3></div>
+                <form th:action="@{/goals/create}" method="post" class="goal-form">
+                    <div class="form-group"><label class="form-label" for="newGoalName">Goal name</label><input id="newGoalName" name="name" class="form-control" maxlength="100" required></div>
+                    <div class="form-group"><label class="form-label" for="newGoalTarget">Target amount</label><input id="newGoalTarget" name="targetAmount" type="number" min="0.01" step="0.01" class="form-control" required></div>
+                    <div class="form-group"><label class="form-label" for="newGoalDate">Target date (optional)</label><input id="newGoalDate" name="targetDate" type="date" class="form-control"></div>
+                    <button type="submit" class="btn btn-primary">Create goal</button>
+                </form>
+            </section>
+
+            <div th:if="${goals.empty}" class="empty-state goal-empty">No savings goals yet. Create one above to start tracking progress.</div>
+            <div class="goal-grid" th:if="${!goals.empty}">
+                <article class="card goal-card" th:each="goal : ${goals}">
+                    <div class="goal-card-heading">
+                        <div><h3 th:text="${goal.name}">Emergency fund</h3>
+                            <p class="form-hint" th:if="${goal.targetDate != null}" th:text="'Target date: ' + ${goal.targetDate}">Target date</p></div>
+                        <span class="badge badge-info" th:text="${goal.percentage} + '% saved'">0% saved</span>
+                    </div>
+                    <div class="goal-values">
+                        <strong th:text="${student.currencySymbol} + ' ' + ${goal.savedAmount}">0.00</strong>
+                        <span th:text="'of ' + ${student.currencySymbol} + ' ' + ${goal.targetAmount}">of 1000.00</span>
+                    </div>
+                    <div class="progress-bar-container goal-progress"><div class="progress-bar progress-green" th:style="'width: ' + ${goal.percentage} + '%'"></div></div>
+                    <p class="goal-remaining" th:text="${student.currencySymbol} + ' ' + ${goal.remainingAmount} + ' remaining'">1000 remaining</p>
+                    <details class="goal-details">
+                        <summary>Edit goal details</summary>
+                        <form th:action="@{/goals/{id}/edit(id=${goal.id})}" method="post" class="goal-edit-form">
+                            <div class="form-group"><label class="form-label" th:for="'goalName' + ${goal.id}">Name</label><input th:id="'goalName' + ${goal.id}" name="name" class="form-control" maxlength="100" th:value="${goal.name}" required></div>
+                            <div class="form-group"><label class="form-label" th:for="'goalTarget' + ${goal.id}">Target amount</label><input th:id="'goalTarget' + ${goal.id}" name="targetAmount" type="number" min="0.01" step="0.01" class="form-control" th:value="${goal.targetAmount}" required></div>
+                            <div class="form-group"><label class="form-label" th:for="'goalDate' + ${goal.id}">Target date</label><input th:id="'goalDate' + ${goal.id}" name="targetDate" type="date" class="form-control" th:value="${goal.targetDate}"></div>
+                            <button type="submit" class="btn btn-outline btn-sm">Save changes</button>
+                        </form>
+                    </details>
+                    <div class="goal-actions">
+                        <form th:action="@{/goals/{id}/contributions(id=${goal.id})}" method="post" class="goal-contribution-form">
+                            <label class="sr-only" th:for="'contribution' + ${goal.id}">Contribution amount</label>
+                            <input th:id="'contribution' + ${goal.id}" name="amount" type="number" min="0.01" step="0.01" class="form-control" placeholder="Amount to add" required>
+                            <button type="submit" class="btn btn-primary btn-sm">Add contribution</button>
+                        </form>
+                        <form th:action="@{/goals/{id}/delete(id=${goal.id})}" method="post" onsubmit="return confirm('Delete this savings goal?')">
+                            <button type="submit" class="btn btn-outline btn-sm goal-delete">Delete</button>
+                        </form>
+                    </div>
+                </article>
+            </div>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

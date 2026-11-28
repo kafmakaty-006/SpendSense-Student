@@ -1,3 +1,33 @@
+# IDE files
 .idea/
+.vscode/
 *.iml
-target/
+*.ipr
+*.iws
+
+# Build output
+**/target/
+**/build/
+/out/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+**/application-local.*
+**/application-secrets.*
+credentials.*
+secrets.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Logs and operating system files
+*.log
+logs/
+.DS_Store
+Thumbs.db
+desktop.ini

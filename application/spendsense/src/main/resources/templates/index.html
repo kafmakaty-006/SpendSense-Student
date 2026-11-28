@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpendSense Student — Personal Finance for Tertiary Students</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <style>
+        .hero-banner {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #134e4a 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .hero-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: var(--radius-lg);
+            padding: 48px;
+            max-width: 760px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background-color: var(--primary);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .hero-title {
+            font-size: 38px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 16px;
+        }
+
+        .hero-desc {
+            font-size: 17px;
+            color: #cbd5e1;
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+            text-align: left;
+        }
+
+        .feature-item {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-md);
+            padding: 16px;
+        }
+
+        .feature-item h4 {
+            font-size: 14px;
+            color: #5eead4;
+            margin-bottom: 6px;
+        }
+
+        .feature-item p {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="hero-banner">
+        <div class="hero-card">
+            <span class="hero-badge">University Semester Project</span>
+            <h1 class="hero-title">Master Your Student Budget with SpendSense</h1>
+            <p class="hero-desc">
+                An intelligent personal expense management and spending pattern analysis system
+                tailored for tertiary students. Track allowances, control hostel & food budgets,
+                and receive automated financial advice.
+            </p>
+
+            <div class="hero-buttons">
+                <a th:href="@{/login}" class="btn btn-primary" style="padding: 12px 28px; font-size: 16px;">
+                    🔑 Sign In
+                </a>
+                <a th:href="@{/register}" class="btn btn-outline"
+                    style="padding: 12px 28px; font-size: 16px; color: white; border-color: rgba(255,255,255,0.3);">
+                    ✨ Create Student Account
+                </a>
+            </div>
+
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <h4>🎯 Budget Control</h4>
+                    <p>Set spending caps on groceries, accommodation, and transport to prevent mid-semester budget
+                        shortages.</p>
+                </div>
+                <div class="feature-item">
+                    <h4>📊 Visual Analytics</h4>
+                    <p>Understand spending habits with instant calculations of net balance and monthly trends.</p>
+                </div>
+                <div class="feature-item">
+                    <h4>💡 Smart Advice</h4>
+                    <p>Rule-based recommendations notify you before exceeding allocated limits.</p>
+                </div>
+                <div class="feature-item">
+                    <h4>🔒 Enterprise Security</h4>
+                    <p>Protected by Spring Security, BCrypt hashing, and strict student data isolation.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

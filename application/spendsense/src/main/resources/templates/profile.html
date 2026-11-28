@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('My Profile')}"></head>
+<body>
+<div class="app-container">
+
+    <aside th:replace="~{layout :: sidebar('profile')}"></aside>
+
+    <div class="main-wrapper">
+        <header class="top-bar">
+            <div class="page-title">
+                <h1>Student Profile & Settings</h1>
+                <p>Manage your account credentials and preferred currency</p>
+            </div>
+        </header>
+
+        <main class="content-body">
+
+            <!-- Alerts -->
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+            <div class="grid-2">
+                <!-- Student Account Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>👤 Account Information</h3>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 24px;">
+                        <div style="width: 64px; height: 64px; border-radius: 50%; background-color: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: bold;"
+                             th:text="${#strings.substring(student.fullName,0,1)}">
+                            K
+                        </div>
+                        <div>
+                            <h3 th:text="${student.fullName}">Kwame Mensah</h3>
+                            <p style="color: var(--text-muted); font-size: 14px;" th:text="${student.email}">student@spendsense.edu</p>
+                            <span class="badge badge-info" style="margin-top: 4px;">Role: Registered Student</span>
+                        </div>
+                    </div>
+
+                    <div style="border-top: 1px solid var(--border); padding-top: 16px; font-size: 13px; display: flex; flex-direction: column; gap: 10px;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: var(--text-muted);">Member Since:</span>
+                            <strong th:text="${#temporals.format(student.createdAt, 'MMMM dd, yyyy')}">Nov 20, 2026</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: var(--text-muted);">Total Transactions Recorded:</span>
+                            <strong th:text="${transactionCount}">15</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: var(--text-muted);">Account Security:</span>
+                            <span style="color: var(--income); font-weight: 600;">BCrypt Hashed & Protected</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card profile-forms-card">
+                    <div class="card-header"><h3>Profile details</h3></div>
+                    <form th:action="@{/profile/details}" th:object="${profileRequest}" method="post" class="profile-form">
+                        <div class="form-group">
+                            <label class="form-label" for="profileName">Full name</label>
+                            <input id="profileName" type="text" th:field="*{fullName}" class="form-control" maxlength="100" required>
+                            <span class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="profileEmail">Email address</label>
+                            <input id="profileEmail" type="email" th:field="*{email}" class="form-control" maxlength="254" required>
+                            <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save profile</button>
+                    </form>
+                    <hr class="section-divider">
+                    <div class="card-header"><h3>Change password</h3></div>
+                    <p class="form-hint">Enter your current password to confirm this change. Choose at least 8 characters.</p>
+                    <form th:action="@{/profile/password}" method="post" class="profile-form">
+                        <div class="form-group">
+                            <label class="form-label" for="currentPassword">Current password</label>
+                            <input id="currentPassword" type="password" name="currentPassword" class="form-control" autocomplete="current-password" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="newPassword">New password</label>
+                            <input id="newPassword" type="password" name="newPassword" class="form-control" minlength="8" maxlength="72" autocomplete="new-password" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="confirmPassword">Confirm new password</label>
+                            <input id="confirmPassword" type="password" name="confirmPassword" class="form-control" minlength="8" maxlength="72" autocomplete="new-password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Change password</button>
+                    </form>
+                </div>
+
+                <!-- Currency Settings Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>💱 Currency Configuration</h3>
+                    </div>
+
+                    <div style="padding: 16px; background-color: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-md); margin-bottom: 20px;">
+                        <div style="font-size: 13px; color: var(--text-muted);">Current Preferred Currency:</div>
+                        <div style="font-size: 22px; font-weight: 700; color: var(--primary); margin: 4px 0;"
+                             th:text="${student.currencySymbol} + ' — ' + ${student.currencyCode}">
+                            GH₵ — GHS
+                        </div>
+                    </div>
+
+                    <!-- If student has NOT recorded transactions yet: currency CAN be changed -->
+                    <div th:if="${!hasTransactions}">
+                        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
+                            You haven't recorded any transactions yet. You may freely change your preferred operating currency:
+                        </p>
+                        <form th:action="@{/profile/currency}" method="post">
+                            <div class="form-group">
+                                <label class="form-label" for="currencyCode">Select Currency</label>
+                                <select id="currencyCode" name="currencyCode" class="form-control" required>
+                                    <option th:each="c : ${currencies}"
+                                            th:value="${c.currencyCode}"
+                                            th:text="${c.currencyName} + ' (' + ${c.symbol} + ' - ' + ${c.currencyCode} + ')'"
+                                            th:selected="${c.currencyCode == student.currencyCode}">
+                                        GHS
+                                    </option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                Update Preferred Currency
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- If student HAS recorded transactions: currency is LOCKED (Trigger Rule) -->
+                    <div th:if="${hasTransactions}" style="background-color: var(--warning-bg); border: 1px solid #fde68a; border-radius: var(--radius-md); padding: 16px;">
+                        <div style="display: flex; gap: 10px; align-items: flex-start;">
+                            <span style="font-size: 20px;">🔒</span>
+                            <div>
+                                <strong style="color: #92400e; font-size: 14px;">Currency Permanently Locked</strong>
+                                <p style="font-size: 12px; color: #78350f; margin-top: 4px; line-height: 1.5;">
+                                    In accordance with database trigger <code>trg_lock_currency_after_transaction</code> and accounting principles,
+                                    your currency cannot be altered once transactions have been recorded. This guarantees financial report consistency.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
+

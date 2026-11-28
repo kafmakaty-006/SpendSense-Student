@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102441">
+    <title th:text="${title} + ' | SpendSense Student'">SpendSense Student</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+
+<aside th:fragment="sidebar(activeTab)" class="sidebar">
+    <a class="sidebar-header brand-link" th:href="@{/dashboard}" aria-label="SpendSense Student home">
+        <span class="logo-icon" aria-hidden="true">S</span>
+        <span class="logo-text">
+            <strong>SpendSense</strong>
+            <small>STUDENT FINANCE</small>
+        </span>
+    </a>
+
+    <div class="nav-caption">Workspace</div>
+    <nav class="sidebar-nav" aria-label="Main navigation">
+        <a th:href="@{/dashboard}" class="nav-link" th:classappend="${activeTab == 'dashboard'} ? 'active' : ''">
+            <span class="nav-icon icon-dashboard" aria-hidden="true"></span><span>Dashboard</span>
+        </a>
+        <a th:href="@{/transactions}" class="nav-link" th:classappend="${activeTab == 'transactions'} ? 'active' : ''">
+            <span class="nav-icon icon-transactions" aria-hidden="true"></span><span>Transactions</span>
+        </a>
+        <a th:href="@{/categories}" class="nav-link" th:classappend="${activeTab == 'categories'} ? 'active' : ''">
+            <span class="nav-icon icon-categories" aria-hidden="true"></span><span>Categories</span>
+        </a>
+        <a th:href="@{/budgets}" class="nav-link" th:classappend="${activeTab == 'budgets'} ? 'active' : ''">
+            <span class="nav-icon icon-budgets" aria-hidden="true"></span><span>Budgets</span>
+        </a>
+        <a th:href="@{/goals}" class="nav-link" th:classappend="${activeTab == 'goals'} ? 'active' : ''">
+            <span class="nav-icon icon-goals" aria-hidden="true"></span><span>Savings Goals</span>
+        </a>
+        <a th:href="@{/recommendations}" class="nav-link" th:classappend="${activeTab == 'recommendations'} ? 'active' : ''">
+            <span class="nav-icon icon-insights" aria-hidden="true"></span><span>Insights</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-footer">
+        <a th:href="@{/profile}" class="profile-link" th:classappend="${activeTab == 'profile'} ? 'active' : ''" th:if="${student != null}">
+            <span class="user-avatar" th:text="${#strings.substring(student.fullName,0,1)}">S</span>
+            <span class="user-info">
+                <span class="name" th:text="${student.fullName}">Student</span>
+                <span class="currency" th:text="${student.currencyCode} + ' account'">GHS account</span>
+            </span>
+            <span class="profile-chevron" aria-hidden="true">›</span>
+        </a>
+        <div class="sidebar-tools">
+            <button type="button" class="btn btn-outline btn-sm theme-toggle" data-theme-toggle aria-label="Switch colour theme" aria-pressed="false">Dark theme</button>
+            <form th:action="@{/logout}" method="post" class="logout-form">
+                <button type="submit" class="logout-button" aria-label="Log out">Log out</button>
+            </form>
+        </div>
+    </div>
+</aside>
+
+</body>
+</html>
