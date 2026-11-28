@@ -4,6 +4,8 @@
 
 SpendSense Student is a full-stack Java web application designed to help tertiary students track their income and expenses, establish semester budgets, understand spending habits, and receive proactive financial advice before running into financial difficulties.
 
+It is a Java Spring Boot student expense analysis and financial management web application.
+
 ---
 
 ## 🌟 Key Features
